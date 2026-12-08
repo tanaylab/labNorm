@@ -11,7 +11,12 @@ lab_info <- l2q %>%
     # LUC.csv holds the absolute counts (used by "Large unstained cells, Abs"); there are no "%" quantiles
     filter(short_name != "Large unstained cells, %") %>%
     # specific gravity and pH have no units (the upstream table lists "fL" and "/uL")
-    mutate(across(c(units, default_units, conversion), ~ ifelse(short_name %in% c("Urine Specific Gravity", "Urine pH"), "", .x)))
+    mutate(across(c(units, default_units, conversion), ~ ifelse(short_name %in% c("Urine Specific Gravity", "Urine pH"), "", .x))) %>%
+    # a hematocrit without units could be a fraction or a percentage, so drop the empty unit
+    mutate(
+        units = ifelse(short_name == "Hematocrit", sub("^\\|", "", units), units),
+        conversion = ifelse(short_name == "Hematocrit", sub("^x\\|", "", conversion), conversion)
+    )
 
 
 

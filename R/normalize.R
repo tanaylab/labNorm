@@ -138,11 +138,11 @@
 #'
 #' # Different units
 #' hemoglobin_diff_units <- hemoglobin_data
-#' hemoglobin_diff_units$value <- hemoglobin_diff_units$value * 0.1
+#' hemoglobin_diff_units$value <- hemoglobin_diff_units$value * 10
 #' hemoglobin_diff_units$quantile <- ln_normalize(
-#'     hemoglobin_data$value,
-#'     hemoglobin_data$age,
-#'     hemoglobin_data$sex,
+#'     hemoglobin_diff_units$value,
+#'     hemoglobin_diff_units$age,
+#'     hemoglobin_diff_units$sex,
 #'     "Hemoglobin",
 #'     "mg/mL"
 #' )
@@ -150,8 +150,8 @@
 #' # Multiple units
 #' creatinine_diff_units <- creatinine_data
 #' creatinine_diff_units$value <- c(
-#'     creatinine_diff_units$value[1:500] * 0.011312,
-#'     creatinine_diff_units$value[501:1000] * 11.312
+#'     creatinine_diff_units$value[1:500] / 0.011312,
+#'     creatinine_diff_units$value[501:1000] / 11.312
 #' )
 #' creatinine_diff_units$quantile <- ln_normalize(
 #'     creatinine_diff_units$value,

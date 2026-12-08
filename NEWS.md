@@ -11,6 +11,8 @@
 * `ln_plot_dist()`: the default y range works when some ages have no data, only patients of the plotted lab and sex are drawn, and quantiles that round to the same value give a clear error.
 * Removed "Large unstained cells, %": it used the absolute-count reference data.
 * Urine Specific Gravity and Urine pH no longer have units ("fL" and "/uL" were wrong), and the Urea reference range is now 17.2-42.9 mg/dL (the ABIM blood urea nitrogen range converted to urea).
+* Fix: the Clalit reference data had impossible negative values at the low end of most labs (e.g. -243 for Urine pH, -999999.875 for Direct Bilirubin), so low quantiles in `ln_quantile_value()`, `ln_patients_quantile_value()` and `ln_plot_dist()` could be negative. These values are now dropped (except for MPXI, which can be negative). With the full Clalit data, `ln_normalize()` results change only for values below the lowest non-negative value of the reference; with "Clalit-demo", results for low values change.
+* Hematocrit no longer accepts an empty unit, which gave an error.
 
 # labNorm 1.0.3
 

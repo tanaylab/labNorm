@@ -2,7 +2,7 @@
 "WBC","WBC","White Blood Cells (WBC)","x10E3/uL|""""x10E6/uL""""|""""x10E9/L""""|""""x10E12/L""""","x10E3/uL","x|1000*x|x|1000*x","lab.101",4.4,11,4.4,11,30000,"x10E3/uL"
 "RBC","RBC","Red Blood Cells (RBC)","x10E6/uL|""""x10E3/uL""""|""""x10E9/L""""|""""x10E12/L""""","x10E6/uL","x|0.001*x|0.001*x|x","lab.102",4.5,5.9,4.1,5.1,30010,"x10E6/uL"
 "HGB","Hemoglobin","Hemoglobin","mmol/L|""""g/dL""""|""""g/L""""|""""mg/mL""""","g/dL","1.61*x|x|0.1*x|0.1*x","lab.103",14,18,12,16,30020,"g/dL"
-"HCT","Hematocrit","Hematocrit","|""""ratio units""""|""""L/L""""|""""%""""","%","x|100*x|100*x|x","lab.104",42,50,37,47,30030,"%"
+"HCT","Hematocrit","Hematocrit","ratio units|""""L/L""""|""""%""""","%","100*x|100*x|x","lab.104",42,50,37,47,30030,"%"
 "PLT","Platelets","Platelets","x10E3/uL|""""x10E6/uL""""|""""x10E9/L""""|""""x10E12/L""""","x10E3/uL","x|1000*x|x|1000*x","lab.105",150,450,150,450,30080,"x10E3/uL"
 "MCV","MCV","Mean Corpuscular Volume (MCV)","fL","fL","x","lab.106",80,96,80,96,30040,"fL"
 "MCH","MCH","Mean Corpuscular Hemoglobin (MCH)","fmol|""""pg""""","pg","16.114*x| x","lab.107",28,33,28,33,30050,"pg"

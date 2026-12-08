@@ -391,6 +391,30 @@ test_that("downloaded data is found in a new session", {
     expect_false(has_reference("UKBB"))
 })
 
+test_that("negative values in downloaded data are dropped, except for MPXI", {
+    dir <- withr::local_tempdir()
+    withr::local_options(labNorm.dir = dir)
+    dir.create(file.path(dir, "Clalit"))
+    saveRDS(list(), file.path(dir, "Clalit", "WBC.rds"))
+    # older downloads have points such as -999999.875 at quantile 0
+    f <- approxfun(c(-999999.875, 0, 1), c(0, 0.02, 1), rule = 2)
+    saveRDS(list("50.male" = f), file.path(dir, "Clalit", paste0(LAB_TO_FILENAME[["Direct Bilirubin"]], ".rds")))
+    saveRDS(list("50.male" = f), file.path(dir, "Clalit", paste0(LAB_TO_FILENAME[["MPXI"]], ".rds")))
+
+    expect_equal(ln_patients_quantile_value(0.01, 50, "male", "Direct Bilirubin"), 0)
+    expect_equal(ln_normalize(c(-1, 0.5), 50, "male", "Direct Bilirubin"), c(0.02, 0.51))
+    expect_lt(ln_patients_quantile_value(0.01, 50, "male", "MPXI"), 0)
+})
+
+test_that("low quantiles of the Clalit data are not negative", {
+    skip_on_cran()
+    clean_downloaded_data()
+    mockery::stub(ln_quantile_value, "yesno2", FALSE, depth = 2)
+    res <- ln_quantile_value(0.01, c(50, 89), "female", "Direct Bilirubin", reference = "Clalit")
+    expect_true(all(res$value >= 0))
+    expect_gte(ln_patients_quantile_value(0.01, 50, "male", "Urine pH"), 4)
+})
+
 test_that("labs without reference data return NA with a warning", {
     # MPXI is not one of the Clalit-demo labs
     expect_warning(q <- ln_normalize(c(1, 2), 50, "male", "MPXI", reference = "Clalit-demo"), "no data")

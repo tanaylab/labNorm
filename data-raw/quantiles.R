@@ -35,6 +35,9 @@ import_lab_clalit <- function(lab, raw_quantiles_dir = "/net/mraid20/export/tgda
             age = as.numeric(age),
             gender = factor(gender, levels = c("male", "female"))
         ) %>%
+        # no lab except MPXI can be negative: drop the negative values at the low end of the raw tables
+        # (e.g. -999999.875, -243 for urine pH) and keep the quantiles of the other values
+        filter(value >= 0 | .env$lab == "MPXI") %>%
         as.data.frame()
 
     out_fn_large <- file.path("data-raw", "Clalit", paste0(lab, ".rds"))

@@ -15,7 +15,20 @@ load_quantiles <- function(reference, lab) {
     }
 
     if (is.null(pkgenv[[reference]][[lab]])) {
-        pkgenv[[reference]][[lab]] <- readRDS(quantiles_file(reference, lab))
+        quantiles <- readRDS(quantiles_file(reference, lab))
+        if (lab != "MPXI") {
+            # Older downloads of the Clalit data have negative values at the low end of many labs,
+            # which no lab except MPXI can have. Drop them and keep the quantiles of the other values,
+            # so that low quantiles map to real values.
+            quantiles <- lapply(quantiles, function(f) {
+                if (!is.function(f) || all(environment(f)$x >= 0)) {
+                    return(f)
+                }
+                keep <- environment(f)$x >= 0
+                approxfun(environment(f)$x[keep], environment(f)$y[keep], rule = 2)
+            })
+        }
+        pkgenv[[reference]][[lab]] <- quantiles
     }
     return(pkgenv[[reference]][[lab]])
 }
