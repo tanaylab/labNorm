@@ -112,3 +112,20 @@ test_that("ln_quantile_value downloads data if needed", {
     res <- ln_quantile_value(0.5, 50, "male", "WBC", reference = "Clalit")
     expect_equal(res$value[1], 7.182971, tolerance = 1e-5)
 })
+
+test_that("ln_patients_quantile_value returns NA for a missing age or sex", {
+    v <- ln_patients_quantile_value(c(0.5, 0.5, 0.5), c(50, NA, 50), c("male", "male", NA), "Hemoglobin", reference = "Clalit-demo")
+    expect_false(is.na(v[1]))
+    expect_true(all(is.na(v[2:3])))
+})
+
+test_that("missing quantiles give a clear error", {
+    expect_error(ln_quantile_value(c(0.5, NA), 50, "male", "Hemoglobin", reference = "Clalit-demo"), "Missing values in")
+    expect_error(ln_plot_dist("Hemoglobin", quantiles = c(0.1, NA, 0.9), pal = c("grey", "grey"), reference = "Clalit-demo"), "Missing values in")
+})
+
+test_that("ln_quantile_value returns sex as character", {
+    res <- ln_quantile_value(0.5, 50, c("male", "female"), "Hemoglobin", reference = "Clalit-demo")
+    expect_type(res$sex, "character")
+    expect_equal(res$sex, c("male", "female"))
+})

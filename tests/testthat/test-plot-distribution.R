@@ -98,3 +98,23 @@ test_that("ln_plot_dist() plots can be drawn", {
 test_that("ln_plot_dist() throws an error if the patients parameter is not a data frame", {
     expect_error(ln_plot_dist("Hemoglobin", patients = c(1, 2, 3), reference = "Clalit-demo"))
 })
+
+test_that("ln_plot_dist explains quantiles that are rounded to the same value", {
+    expect_error(ln_plot_dist("Hemoglobin", quantiles = c(0.01, 0.03, 0.5, 0.97), pal = rep("grey", 3), reference = "Clalit-demo"), "identical")
+})
+
+test_that("ln_plot_dist sets ylim when some ages have no data", {
+    # PSA has no female data
+    p <- ln_plot_dist("PSA", reference = "Clalit-demo")
+    expect_false(anyNA(p$coordinates$limits$y))
+})
+
+test_that("ln_plot_dist plots only the patients of the lab and sex", {
+    pts <- data.frame(value = c(14, 12, 1.1), age = 50, sex = c("male", "female", "male"), lab = c("Hemoglobin", "Hemoglobin", "Creatinine"))
+    p <- ln_plot_dist("Hemoglobin", sex = "male", patients = pts, reference = "Clalit-demo")
+    expect_equal(nrow(p$layers[[length(p$layers)]]$data), 1)
+
+    # no patients of the plotted lab
+    p <- ln_plot_dist("Hemoglobin", patients = pts[pts$lab == "Creatinine", ], reference = "Clalit-demo")
+    expect_equal(nrow(p$layers[[length(p$layers)]]$data), 0)
+})

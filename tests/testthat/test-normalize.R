@@ -380,3 +380,96 @@ test_that("ln_normalize works for labs with NA default units (#11)", {
     expect_equal(ln_normalize(ratio_values, 50, "male", "Total:HDL", units = c("ratio units", NA, "")), expected)
     expect_equal(ln_normalize_clalit(ratio_values, 50, "male", "lab.33300"), expected)
 })
+
+test_that("downloaded data is found in a new session", {
+    dir <- withr::local_tempdir()
+    withr::local_options(labNorm.dir = dir)
+    expect_false(has_reference("Clalit"))
+    dir.create(file.path(dir, "Clalit"))
+    saveRDS(list(), file.path(dir, "Clalit", "WBC.rds"))
+    expect_true(has_reference("Clalit"))
+    expect_false(has_reference("UKBB"))
+})
+
+test_that("negative values in downloaded data are dropped, except for MPXI", {
+    dir <- withr::local_tempdir()
+    withr::local_options(labNorm.dir = dir)
+    dir.create(file.path(dir, "Clalit"))
+    saveRDS(list(), file.path(dir, "Clalit", "WBC.rds"))
+    # older downloads have points such as -999999.875 at quantile 0
+    f <- approxfun(c(-999999.875, 0, 1), c(0, 0.02, 1), rule = 2)
+    saveRDS(list("50.male" = f), file.path(dir, "Clalit", paste0(LAB_TO_FILENAME[["Direct Bilirubin"]], ".rds")))
+    saveRDS(list("50.male" = f), file.path(dir, "Clalit", paste0(LAB_TO_FILENAME[["MPXI"]], ".rds")))
+
+    expect_equal(ln_patients_quantile_value(0.01, 50, "male", "Direct Bilirubin"), 0)
+    expect_equal(ln_normalize(c(-1, 0.5), 50, "male", "Direct Bilirubin"), c(0.02, 0.51))
+    expect_lt(ln_patients_quantile_value(0.01, 50, "male", "MPXI"), 0)
+})
+
+test_that("low quantiles of the Clalit data are not negative", {
+    skip_on_cran()
+    clean_downloaded_data()
+    mockery::stub(ln_quantile_value, "yesno2", FALSE, depth = 2)
+    res <- ln_quantile_value(0.01, c(50, 89), "female", "Direct Bilirubin", reference = "Clalit")
+    expect_true(all(res$value >= 0))
+    expect_gte(ln_patients_quantile_value(0.01, 50, "male", "Urine pH"), 4)
+})
+
+test_that("labs without reference data return NA with a warning", {
+    # MPXI is not one of the Clalit-demo labs
+    expect_warning(q <- ln_normalize(c(1, 2), 50, "male", "MPXI", reference = "Clalit-demo"), "no data")
+    expect_true(all(is.na(q)) && length(q) == 2)
+})
+
+test_that("labs missing from UKBB return NA with a warning", {
+    skip_on_cran()
+    expect_warning(q <- ln_normalize(100, 50, "male", "Ferritin", reference = "UKBB"), "no data")
+    expect_true(is.na(q))
+})
+
+test_that("Clalit-demo clamps values outside its grid", {
+    f <- LAB_QUANTILES[["Hemoglobin"]][["50.male"]]
+    outside <- range(environment(f)$x) + c(-1, 1)
+    expect_equal(ln_normalize(outside, 50, "male", "Hemoglobin", reference = "Clalit-demo"), range(environment(f)$y))
+})
+
+test_that("UKBB age 80 uses the 75-80 bin", {
+    skip_on_cran()
+    q <- ln_normalize(c(27, 27), c(79, 80), "male", "BMI", reference = "UKBB")
+    expect_false(is.na(q[2]))
+    expect_equal(q[2], q[1])
+})
+
+test_that("ln_normalize_multi_clalit and ln_normalize_multi_ukbb use the units column", {
+    df <- data.frame(value = 140, age = 50, sex = "male", units = "g/L", lab = "Hemoglobin", lab_code = "lab.103")
+    expected <- ln_normalize(14, 50, "male", "Hemoglobin", reference = "Clalit-demo")
+    expect_equal(ln_normalize_multi(df, reference = "Clalit-demo"), expected)
+    expect_equal(ln_normalize_multi_clalit(df, reference = "Clalit-demo"), expected)
+    df$lab_code <- "30020"
+    expect_equal(ln_normalize_multi_ukbb(df, reference = "Clalit-demo"), expected)
+})
+
+test_that("a column whose name starts with 'units' is not taken as the units", {
+    df <- data.frame(value = 14, age = 50, sex = "male", lab = "Hemoglobin", units_note = "g/L")
+    expect_equal(ln_normalize_multi(df, reference = "Clalit-demo"), ln_normalize(14, 50, "male", "Hemoglobin", reference = "Clalit-demo"))
+})
+
+test_that("ln_normalize_multi handles missing lab names", {
+    df <- data.frame(value = c(14, 14), age = 50, sex = "male", lab = c("Hemoglobin", NA))
+    expect_error(ln_normalize_multi(df, reference = "Clalit-demo"), "Missing values in")
+    q <- ln_normalize_multi(df, reference = "Clalit-demo", na.rm = TRUE)
+    expect_equal(q[1], ln_normalize(14, 50, "male", "Hemoglobin", reference = "Clalit-demo"))
+    expect_true(is.na(q[2]))
+})
+
+test_that("invalid and missing sex values are reported", {
+    expect_error(ln_normalize(14, 50, "Male", "Hemoglobin", reference = "Clalit-demo"), "Male")
+    expect_error(ln_normalize(14, 50, NA, "Hemoglobin", reference = "Clalit-demo"), "Missing values in sex")
+})
+
+test_that("NA lab codes return NA with a warning", {
+    expect_warning(q <- ln_normalize_clalit(14, 50, "male", NA, reference = "Clalit-demo"))
+    expect_true(is.na(q))
+    expect_warning(q <- ln_normalize_ukbb(14, 50, "male", NA, reference = "Clalit-demo"))
+    expect_true(is.na(q))
+})

@@ -14,7 +14,7 @@
 #' @param age a vector of ages to compute the lab values for or a vector with an age for each patient when running \code{ln_patients_quantile_value}. Note that the age should be in years, and would be floored to the nearest integer.
 #' @param sex the sexes to compute the lab values for, or a vector with a sex for each patient when running \code{ln_patients_quantile_value}. Note that for \code{ln_quantile_value} this parameter can only be either: "male", "female" or c("male", "female")
 #' @param lab The lab name.
-#' @param allow_edge_quantiles If \code{TRUE} (default) then the function will return the value for the edge quantiles (<0.01 or >0.99) even though they are not reliable. If \code{FALSE} then the function will return \code{NA} for those quantiles. Note that for the "Clalit-demo" reference, the threshold would be <0.05 or >0.95.
+#' @param allow_edge_quantiles If \code{TRUE} then the function will return the value for the edge quantiles (<0.01 or >0.99) even though they are not reliable. If \code{FALSE} (default) then the function will return \code{NA} for those quantiles. Note that for the "Clalit-demo" reference, the threshold would be <0.05 or >0.95.
 #'
 #' @return \code{ln_quantile_value} returns a data frame which contains the values for each combination of quantile, age and sex.
 #' The data frame has the following columns:
@@ -28,7 +28,7 @@
 #' \item{lab}{the lab name}
 #' }
 #'
-#' \code{ln_patients_quantile_value} returns a vector of value per patient.
+#' \code{ln_patients_quantile_value} returns a vector of value per patient, with \code{NA} where the age, sex or quantile is missing.
 #'
 #'
 #'
@@ -69,30 +69,12 @@ ln_quantile_value <- function(quantiles, age, sex, lab, reference = "Clalit", al
         cli::cli_abort("{.field sex} can be either {.val male}, {.val female} or {.code c('male', 'female')}. If you have multiple patients, please run {.code ln_patients_quantile_value}")
     }
 
-    params <- expand.grid(age = unique(age), sex = unique(sex))
+    res <- expand.grid(quantile = quantiles, age = unique(age), sex = unique(sex), stringsAsFactors = FALSE)
+    res$value <- ln_patients_quantile_value(res$quantile, res$age, res$sex, lab, reference = reference, allow_edge_quantiles = allow_edge_quantiles)
+    res$unit <- ln_lab_default_units(lab)
+    res$lab <- lab
 
-    if (reference %in% c("Clalit", "UKBB")) {
-        if (!has_reference(reference)) {
-            ln_download_data()
-        }
-    }
-
-    if (reference == "Clalit-demo") {
-        min_q <- 0.05
-        max_q <- 0.95
-    } else {
-        min_q <- 0.01
-        max_q <- 0.99
-    }
-
-    res <- params %>%
-        purrr::pmap_dfr(function(...) {
-            .x <- tibble(...)
-            values <- ln_patients_quantile_value(quantiles, .x$age, .x$sex, lab, reference = reference, allow_edge_quantiles = allow_edge_quantiles)
-            data.frame(age = .x$age, sex = .x$sex, quantile = quantiles, value = values, unit = ln_lab_default_units(lab), lab = lab)
-        })
-
-    return(res)
+    return(res[, c("age", "sex", "quantile", "value", "unit", "lab")])
 }
 
 #' Compute the lab value for quantiles of patients
@@ -166,40 +148,31 @@ ln_patients_quantile_value <- function(quantiles, age, sex, lab, reference = "Cl
     }
 
     # extract values
-    ages <- unique(age)
-    sexes <- unique(sex)
     values <- rep(NA, length(quantiles))
 
-    if (reference %in% c("Clalit", "UKBB")) {
-        if (!has_reference(reference)) {
-            ln_download_data()
+    if (!check_reference(lab, reference)) {
+        return(values)
+    }
+
+    # rows with a missing age, sex or quantile stay NA
+    for (cur_age in unique(age[!is.na(age)])) {
+        for (cur_sex in unique(sex[!is.na(sex)])) {
+            idx <- which(age == cur_age & sex == cur_sex & !is.na(quantiles))
+            if (length(idx) == 0 || !age_in_range(cur_age, reference)) {
+                next
+            }
+            func <- get_norm_func(lab, cur_age, cur_sex, reference)
+            if (!is.function(func)) {
+                next
+            }
+            func_env <- environment(func)
+            func_quant_to_val <- approxfun(x = func_env$y, y = func_env$x, rule = 2)
+            values[idx] <- func_quant_to_val(quantiles[idx])
         }
     }
 
-    for (cur_age in ages) {
-        for (cur_sex in sexes) {
-            if (!age_in_range(cur_age, reference)) {
-                values[age == cur_age & sex == cur_sex] <- NA
-            } else {
-                func <- get_norm_func(lab, cur_age, cur_sex, reference)
-
-                # test if func is a function
-                cur_quantiles <- quantiles[age == cur_age & sex == cur_sex]
-                if (is.function(func)) {
-                    func_env <- environment(func)
-                    all_vals <- func_env$x
-                    all_quants <- func_env$y
-                    func_quant_to_val <- approxfun(x = all_quants, y = all_vals, rule = 2)
-                    values[age == cur_age & sex == cur_sex] <- func_quant_to_val(cur_quantiles)
-                } else {
-                    values[age == cur_age & sex == cur_sex] <- NA
-                }
-
-                if (!allow_edge_quantiles) {
-                    values[(age == cur_age & sex == cur_sex) & (quantiles < min_q | quantiles > max_q)] <- NA
-                }
-            }
-        }
+    if (!allow_edge_quantiles) {
+        values[!is.na(quantiles) & (quantiles < min_q | quantiles > max_q)] <- NA
     }
 
     return(values)

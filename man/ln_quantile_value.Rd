@@ -34,7 +34,7 @@ ln_patients_quantile_value(
 
 \item{reference}{the reference distribution to use. Can be either "Clalit" or "UKBB" or "Clalit-demo". Please download the Clalit and UKBB reference distributions using \code{ln_download_data()}.}
 
-\item{allow_edge_quantiles}{If \code{TRUE} (default) then the function will return the value for the edge quantiles (<0.01 or >0.99) even though they are not reliable. If \code{FALSE} then the function will return \code{NA} for those quantiles. Note that for the "Clalit-demo" reference, the threshold would be <0.05 or >0.95.}
+\item{allow_edge_quantiles}{If \code{TRUE} then the function will return the value for the edge quantiles (<0.01 or >0.99) even though they are not reliable. If \code{FALSE} (default) then the function will return \code{NA} for those quantiles. Note that for the "Clalit-demo" reference, the threshold would be <0.05 or >0.95.}
 }
 \value{
 \code{ln_quantile_value} returns a data frame which contains the values for each combination of quantile, age and sex.
@@ -49,7 +49,7 @@ The data frame has the following columns:
 \item{lab}{the lab name}
 }
 
-\code{ln_patients_quantile_value} returns a vector of value per patient.
+\code{ln_patients_quantile_value} returns a vector of value per patient, with \code{NA} where the age, sex or quantile is missing.
 }
 \description{
 The function \code{ln_quantile_value} calculates lab values at a specified quantile, using the default units for that lab. The function \code{ln_patients_quantile_value} does the same calculation for a specific group of patients. \cr
