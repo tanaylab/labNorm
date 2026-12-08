@@ -54,6 +54,9 @@ age_in_range <- function(age, reference) {
 }
 
 validate_quantiles <- function(quantiles) {
+    if (anyNA(quantiles)) {
+        cli::cli_abort("Missing values in {.field quantiles}.", call = parent.frame(1))
+    }
     if (any(quantiles < 0) || any(quantiles > 1)) {
         cli::cli_abort("All quantiles must be in the range 0-1.", call = parent.frame(1))
     }

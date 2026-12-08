@@ -7,7 +7,7 @@
 * Labs that a reference has no data for (e.g. Ferritin in UKBB) now return NA with a warning instead of an error.
 * Fix: "Clalit-demo" returned NA for values beyond its 20 quantile bins, and UKBB returned NA at age 80.
 * `ln_normalize_multi_clalit()` and `ln_normalize_multi_ukbb()` now use the `units` column; `ln_normalize_clalit()` and `ln_normalize_ukbb()` have a new `units` argument.
-* Fix: `ln_patients_quantile_value()` failed on a missing age or sex; it now returns NA for those rows. `ln_quantile_value()` returns `sex` as character.
+* Fix: `ln_patients_quantile_value()` failed on a missing age or sex; it now returns NA for those rows. `ln_quantile_value()` returns `sex` as character, and it and `ln_plot_dist()` give a clear error for missing quantiles.
 * `ln_plot_dist()`: the default y range works when some ages have no data, only patients of the plotted lab and sex are drawn, and quantiles that round to the same value give a clear error.
 * Removed "Large unstained cells, %": it used the absolute-count reference data.
 * Urine Specific Gravity and Urine pH no longer have units ("fL" and "/uL" were wrong), and the Urea reference range is now 17.2-42.9 mg/dL (the ABIM blood urea nitrogen range converted to urea).
