@@ -25,7 +25,7 @@ example_features <- features %>% filter(short_name %in% example_labs$short_name)
 #' @param min_n minimal number of values in order to use the quantile
 #'
 #' @return an rds file with the quantiles
-import_lab_clalit <- function(lab, raw_quantiles_dir = "/net/mraid14/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw", small_size = 21, min_n = 250) {
+import_lab_clalit <- function(lab, raw_quantiles_dir = "/net/mraid20/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw", small_size = 21, min_n = 250) {
     cli::cli_alert("Importing {.field {lab}}")
     # Read the raw quantiles
     raw_quantiles <- readr::read_csv(file.path(raw_quantiles_dir, paste0(lab, ".csv")), show_col_types = FALSE) %>%
@@ -88,7 +88,7 @@ import_lab_clalit <- function(lab, raw_quantiles_dir = "/net/mraid14/export/tgda
         f_quant_to_val <- approxfun(x = x$quant, y = x$value, rule = 2)
         val1 <- f_quant_to_val(seq(0, 1, length.out = small_size))
         quant1 <- f(val1)
-        func1 <- approxfun(val1, quant1)
+        func1 <- approxfun(val1, quant1, rule = 2)
         if (!all(f(x$value) == x$quant)) {
             cli::cli_abort("The quantiles do not match for {.field {lab}} at age {.field {specs$age}}")
         }
@@ -106,7 +106,7 @@ import_lab_clalit <- function(lab, raw_quantiles_dir = "/net/mraid14/export/tgda
 #' @inheritParams import_lab_clalit
 #' @param ncores the number of cores to use
 #' @param parallel whether to use parallel processing
-import_all_labs_clalit <- function(raw_quantiles_dir = "/net/mraid14/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw", small_size = 21, ncores = 40, parallel = TRUE) {
+import_all_labs_clalit <- function(raw_quantiles_dir = "/net/mraid20/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw", small_size = 21, ncores = 40, parallel = TRUE) {
     doMC::registerDoMC(ncores)
 
     labs <- features$quantile_file[!is.na(features$lab)]
@@ -123,7 +123,7 @@ import_all_labs_clalit <- function(raw_quantiles_dir = "/net/mraid14/export/tgda
 #' @param min_n minimal number of values in order to use the quantile
 #'
 #' @return an rds file with the quantiles
-import_lab_ukbb <- function(lab, raw_quantiles_dir = "/net/mraid14/export/data/users/nettam/projects/emr/labs/ukbb.lab.quantiles", min_n = 250) {
+import_lab_ukbb <- function(lab, raw_quantiles_dir = "/net/mraid20/export/data4/users/nettam/projects/emr/labs/ukbb.lab.quantiles", min_n = 250) {
     cli::cli_alert("Importing {.field {lab}}")
     # Read the raw quantiles
     raw_quantiles <- readr::read_csv(file.path(raw_quantiles_dir, paste0(lab, ".csv")), show_col_types = FALSE) %>%
@@ -169,7 +169,7 @@ import_lab_ukbb <- function(lab, raw_quantiles_dir = "/net/mraid14/export/data/u
 #' @inheritParams import_lab_clalit
 #' @param ncores the number of cores to use
 #' @param parallel whether to use parallel processing
-import_all_labs_ukbb <- function(raw_quantiles_dir = "/net/mraid14/export/data/users/nettam/projects/emr/labs/ukbb.lab.quantiles", ncores = 40, parallel = TRUE) {
+import_all_labs_ukbb <- function(raw_quantiles_dir = "/net/mraid20/export/data4/users/nettam/projects/emr/labs/ukbb.lab.quantiles", ncores = 40, parallel = TRUE) {
     doMC::registerDoMC(ncores)
 
     labs <- features$quantile_file
@@ -230,7 +230,7 @@ create_lab_info <- function() {
 
 ## Diagnostics
 
-compute_large_vs_small <- function(lab, raw_quantiles_dir = "/net/mraid14/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw") {
+compute_large_vs_small <- function(lab, raw_quantiles_dir = "/net/mraid20/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw") {
     quantiles_small <- readr::read_rds(file.path("data-raw", "Clalit-demo", paste0(lab, ".rds")))
 
     raw_quantiles <- readr::read_csv(file.path(raw_quantiles_dir, paste0(lab, ".csv")), show_col_types = FALSE) %>%
@@ -250,7 +250,7 @@ compute_large_vs_small <- function(lab, raw_quantiles_dir = "/net/mraid14/export
     return(df)
 }
 
-plot_large_vs_small <- function(lab, raw_quantiles_dir = "/net/mraid14/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw") {
+plot_large_vs_small <- function(lab, raw_quantiles_dir = "/net/mraid20/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw") {
     df <- compute_large_vs_small(lab, raw_quantiles_dir)
 
     mse_f <- function(x, y) mean((x - y)^2)
@@ -269,7 +269,7 @@ plot_large_vs_small <- function(lab, raw_quantiles_dir = "/net/mraid14/export/tg
     return(p)
 }
 
-plot_all_large_vs_small <- function(raw_quantiles_dir = "/net/mraid14/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw") {
+plot_all_large_vs_small <- function(raw_quantiles_dir = "/net/mraid20/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw") {
     labs <- features$quantile_file
 
     # create plots dir

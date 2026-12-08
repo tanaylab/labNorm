@@ -1,7 +1,7 @@
 
 #' Normalize UKBB labs to age and sex
 #'
-#' @param lab_code UKBB lab code (e.g. 30020 for hemoglobin). You can see the available labs by running \code{ln_ukbb_labs()}.
+#' @param lab_code UKBB lab code (e.g. 30020 for hemoglobin). You can see the available labs by running \code{ln_ukbb_labs()}. For \code{ln_normalize_ukbb}, \code{units = NULL} means the UKBB units of the lab (the \code{ukbb_units} column of \code{ln_ukbb_labs()}).
 #'
 #' @examples
 #' \dontrun{
@@ -19,12 +19,15 @@
 #'
 #' @export
 #' @rdname ln_normalize
-ln_normalize_ukbb <- function(values, age, sex, lab_code, reference = "UKBB", na.rm = FALSE) {
+ln_normalize_ukbb <- function(values, age, sex, lab_code, reference = "UKBB", na.rm = FALSE, units = NULL) {
     if (!ln_ukbb_lab_code_exists(lab_code)) {
         cli::cli_warn("Lab code {lab_code} does not exist in the UKBB reference. Returning NA.")
         return(rep(NA, length(values)))
     }
-    ln_normalize(values = values, age = age, sex = sex, units = ln_ukbb_units(lab_code), lab = ln_ukbb_name(lab_code), reference = reference, na.rm = na.rm)
+    if (is.null(units)) {
+        units <- ln_ukbb_units(lab_code)
+    }
+    ln_normalize(values = values, age = age, sex = sex, units = units, lab = ln_ukbb_name(lab_code), reference = reference, na.rm = na.rm)
 }
 
 #' Normalize UKBB multiple labs for age and sex
@@ -46,29 +49,9 @@ ln_normalize_ukbb <- function(values, age, sex, lab_code, reference = "UKBB", na
 #' @rdname ln_normalize
 #' @export
 ln_normalize_multi_ukbb <- function(labs_df, reference = "UKBB", na.rm = FALSE) {
-    # validate that labs_df has the right columns
-    required_columns <- c("value", "age", "sex", "lab_code")
-    purrr::walk(required_columns, function(col) {
-        if (!(col %in% colnames(labs_df))) {
-            cli::cli_abort("{.field labs_df} must have a column named {.field {col}}")
-        }
+    normalize_by_lab(labs_df, "lab_code", na.rm, function(code, df) {
+        ln_normalize_ukbb(df$value, df$age, df$sex, code, reference = reference, na.rm = na.rm, units = df[["units"]])
     })
-
-    codes <- unique(labs_df$lab_code)
-    normalized <- rep(NA, nrow(labs_df))
-    for (code in codes) {
-        lab_df <- labs_df[labs_df$lab_code == code, ]
-        normalized[labs_df$lab_code == code] <- ln_normalize_ukbb(
-            lab_df$value,
-            lab_df$age,
-            lab_df$sex,
-            code,
-            reference = reference,
-            na.rm = na.rm
-        )
-    }
-
-    return(normalized)
 }
 
 #' Normalize Clalit multiple labs for age and sex
@@ -91,29 +74,9 @@ ln_normalize_multi_ukbb <- function(labs_df, reference = "UKBB", na.rm = FALSE) 
 #' @rdname ln_normalize
 #' @export
 ln_normalize_multi_clalit <- function(labs_df, reference = "Clalit", na.rm = FALSE) {
-    # validate that labs_df has the right columns
-    required_columns <- c("value", "age", "sex", "lab_code")
-    purrr::walk(required_columns, function(col) {
-        if (!(col %in% colnames(labs_df))) {
-            cli::cli_abort("{.field labs_df} must have a column named {.field {col}}")
-        }
+    normalize_by_lab(labs_df, "lab_code", na.rm, function(code, df) {
+        ln_normalize_clalit(df$value, df$age, df$sex, code, reference = reference, na.rm = na.rm, units = df[["units"]])
     })
-
-    codes <- unique(labs_df$lab_code)
-    normalized <- rep(NA, nrow(labs_df))
-    for (code in codes) {
-        lab_df <- labs_df[labs_df$lab_code == code, ]
-        normalized[labs_df$lab_code == code] <- ln_normalize_clalit(
-            lab_df$value,
-            lab_df$age,
-            lab_df$sex,
-            code,
-            reference = reference,
-            na.rm = na.rm
-        )
-    }
-
-    return(normalized)
 }
 
 ln_ukbb_units <- function(lab_code) {
@@ -128,12 +91,13 @@ ln_ukbb_name <- function(lab_code) {
         pull(short_name)
 }
 
+# the code columns contain NA, and NA %in% c(NA) is TRUE
 ln_ukbb_lab_code_exists <- function(lab_code) {
-    lab_code %in% LAB_DETAILS$ukbb_code
+    !is.na(lab_code) & lab_code %in% LAB_DETAILS$ukbb_code
 }
 
 ln_clalit_lab_code_exists <- function(lab_code) {
-    lab_code %in% LAB_DETAILS$clalit_code
+    !is.na(lab_code) & lab_code %in% LAB_DETAILS$clalit_code
 }
 
 #' Get available UKBB labs
@@ -166,13 +130,13 @@ ln_ukbb_labs <- function() {
 #'
 #' @export
 #' @rdname ln_normalize
-ln_normalize_clalit <- function(values, age, sex, lab_code, reference = "Clalit", na.rm = FALSE) {
+ln_normalize_clalit <- function(values, age, sex, lab_code, reference = "Clalit", na.rm = FALSE, units = NULL) {
     if (!ln_clalit_lab_code_exists(lab_code)) {
         cli::cli_warn("Lab code {lab_code} does not exist in the Clalit reference. Returning NA.")
         return(rep(NA, length(values)))
     }
-    # deafult units are based on clalit units
-    ln_normalize(values = values, age = age, sex = sex, lab = ln_clalit_name(lab_code), reference = reference, na.rm = na.rm)
+    # the default units are the Clalit units
+    ln_normalize(values = values, age = age, sex = sex, lab = ln_clalit_name(lab_code), units = units, reference = reference, na.rm = na.rm)
 }
 
 ln_clalit_name <- function(lab_code) {

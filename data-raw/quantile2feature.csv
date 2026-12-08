@@ -25,7 +25,6 @@
 "FIBRINOGEN","Fibrinogen","Fibrinogen","g/L|""""mg/dL""""|mg/L""""|""""ug/mL""""","mg/dL","100*x|x|0.1*x|0.1*x","lab.17704",200,400,200,400,NA,NA
 "CH","CH","CH","","","","lab.166",NA,NA,NA,NA,NA,NA
 "Cl","Chloride","Chloride","mmol/L|""""mEq/L""""","mmol/L","x|x","lab.25403",NA,NA,NA,NA,NA,NA
-"LUC","Large unstained cells, %","Large Unstained Cells, %","%","%","x","lab.122",NA,NA,NA,NA,NA,NA
 "MACROperc","Macrocytic","Macrocytic","%","%","x","lab.126",NA,NA,NA,NA,NA,NA
 "MICR_perc","Microcytic","Microcytic","%","%","x","lab.127",NA,NA,NA,NA,NA,NA
 "HYPERperc","Hyperchromic","Hyperchromic","%","%","x","lab.128",NA,NA,NA,NA,NA,NA
@@ -42,7 +41,7 @@
 "BASO_perc","Basophils, %","Basophils, %","%","%","x","lab.149",0,1,0,1,30220,"%"
 "MICROperc_HYPOperc","Microcytic:Hypochromic","Microcytic/Hypochromic Ratio","|""""ratio units""""","","x|x","lab.172",NA,NA,NA,NA,NA,NA
 "GLUCOSE_BLOOD","Glucose","Glucose, Fasting","mmol/L|""""umol/L""""|""""mg/dL""""|""""mg/L""""|""""ug/mL""""","mg/dL","18.016*x|0.018016*x|x|0.1*x|0.1*x","lab.20100",70,99,70,99,30740,"mmol/L"
-"UREA_BLOOD","Urea","Urea","mmol/L|""""umol/L""""|""""mg/dL""""|""""mg/L""""|""""ug/mL""""","mg/dL","6.006*x|0.006*x|x|0.1*x|0.1*x","lab.20200",7,28,7,28,30670,"mmol/L"
+"UREA_BLOOD","Urea","Urea","mmol/L|""""umol/L""""|""""mg/dL""""|""""mg/L""""|""""ug/mL""""","mg/dL","6.006*x|0.006*x|x|0.1*x|0.1*x","lab.20200",17.2,42.9,17.2,42.9,30670,"mmol/L"
 "CREATININE_BLOOD","Creatinine","Creatinine","mmol/L|""""umol/L""""|""""mg/dL""""|""""mg/L""""|""""ug/mL""""","mg/dL","11.312*x|0.011312*x|x|0.1*x|0.1*x","lab.20300",0.7,1.3,0.5,1.1,30700,"umol/L"
 "URIC_ACID_BLOOD","Uric Acid","Uric Acid","mmol/L|""""umol/L""""|""""mg/dL""""|""""mg/L""""|""""ug/mL""""","mg/dL","16.811*x|0.016811*x|x|0.1*x|0.1*x","lab.20400",3,7,3,7,NA,NA
 "CALCIUM_BLOOD","Calcium","Calcium","mmol/L|""""umol/L""""|""""mg/dL""""|""""mg/L""""|""""ug/mL""""","mg/dL","4.0078*x|0.00401*x|x|0.1*x|0.1*x","lab.20800",8.6,10.2,8.6,10.2,30680,"mmol/L"
@@ -71,8 +70,8 @@
 "T4_FREE","T4, Free","Thyroxine (T4), Free (Direct)","pmol/L|""""pg/mL""""|""""ng/mL""""|""""ng/dL""""|""""ng/L""""","pmol/L","x|1.2872*x|1287.2*x|12.872*x|1.2872*x","lab.102500",10.3,23.2,10.3,23.2,NA,NA
 "BP SYSTOLIC","Blood Pressure, Systolic","Systolic Blood Pressure","mmHg","mmHg","x","marker.bp.high",NA,130,NA,130,4080,"mmHg"
 "BP DIASTOLIC","Blood Pressure, Diastolic","Diastolic Blood Pressure","mmHg","mmHg","x","marker.bp.low",NA,NA,NA,NA,4079,"mmHg"
-"SPECIFIC_GRAVITY","Urine Specific Gravity","Specific Gravity (Urine)","fL","fL","x","lab.9904",1.002,1.03,1.002,1.03,NA,NA
-"PH_u","Urine pH","pH","""""/uL""""","/uL","x","lab.9911",4.5,8,4.5,8,NA,NA
+"SPECIFIC_GRAVITY","Urine Specific Gravity","Specific Gravity (Urine)","","","","lab.9904",1.002,1.03,1.002,1.03,NA,NA
+"PH_u","Urine pH","pH","","","","lab.9911",4.5,8,4.5,8,NA,NA
 "PT_INR","PT, INR","Prothrombin Time (PT), INR","INR","INR","x","lab.17601",0.8,1.2,0.8,1.2,NA,NA
 "PT_SEC","PT, sec","Prothrombin Time (PT), seconds","seconds","seconds","x","lab.17602",NA,NA,NA,NA,NA,NA
 "PT_perc","PT, %","Prothrombin Time (PT), %","%","%","x","lab.17603",NA,NA,NA,NA,NA,NA

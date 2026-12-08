@@ -1,10 +1,10 @@
 #' Plot age-sex distribution of a lab
 #'
 #' @param lab the lab name. See \code{LAB_DETAILS$short_name} for a list of available labs.
-#' @param quantiles a vector of quantiles to plot, without 0 and 1. Default is \code{c(0.03, 0.1, 0.15, 0.25, 0.35, 0.5, 0.65, 0.75, 0.85, 0.9, 0.97)}. Note that if \code{reference="Clalit-demo"}, quantiles below 0.05 and above 0.95 would be rounded to 0.05 and 0.95 respectively, and the same would be done for quantiles below 0.01 and above 0.99 when the high-resolution version is available.
+#' @param quantiles a vector of quantiles to plot, without 0 and 1. Default is \code{c(0.03, 0.1, 0.15, 0.25, 0.35, 0.65, 0.75, 0.85, 0.9, 0.97)}. The median is always plotted as a line. Note that if \code{reference="Clalit-demo"}, quantiles below 0.05 and above 0.95 would be rounded to 0.05 and 0.95 respectively, and the same would be done for quantiles below 0.01 and above 0.99 for the other references.
 #' @param pal a vector of colors to use for the quantiles. Should be of length \code{length(quantiles) - 1}.
 #' @param sex Plot only a single sex ("male" or "female"). If NULL - \code{ggplot2::facet_grid} would be used to plot both sexes. Default is NULL.
-#' @param patients (optional) a data frame of patients to plot as dots over the distribution. See the \code{df} parameter of \code{ln_normalize_multi} for details.
+#' @param patients (optional) a data frame of patients to plot as dots over the distribution, with the columns "value", "age", "sex" and optionally "units". If it has a "lab" column, only the rows of \code{lab} are plotted. See the \code{labs_df} parameter of \code{ln_normalize_multi} for details.
 #' @param patient_color (optional) the color of the patient dots. Default is "yellow".
 #' @param patient_point_size (optional) the size of the patient dots. Default is 2.
 #' @param ylim (optional) a vector of length 2 with the lower and upper limits of the plot. Default would be determined based on the values of the upper and lower percentiles of the lab in each age.
@@ -75,7 +75,11 @@ ln_plot_dist <- function(lab,
         min_q <- 0.01
         max_q <- 0.99
     }
-    quantiles <- pmin(max_q, pmax(min_q, quantiles))
+    rounded_quantiles <- pmin(max_q, pmax(min_q, quantiles))
+    if (anyDuplicated(rounded_quantiles)) {
+        cli::cli_abort("The {.field quantiles} are rounded to the {.val {min_q}}-{.val {max_q}} range of the {.val {reference}} reference, which makes some of them identical: {.val {quantiles}} become {.val {rounded_quantiles}}.")
+    }
+    quantiles <- rounded_quantiles
 
     # make sure the palette is the right length
     if (length(pal) != length(quantiles) - 1) {
@@ -89,6 +93,10 @@ ln_plot_dist <- function(lab,
 
     if (!is.null(sex) && !(sex %in% c("male", "female"))) {
         cli::cli_abort("The {.field sex} can be either {.val male} or {.val female}")
+    }
+
+    if (!check_reference(lab, reference)) {
+        cli::cli_abort("Nothing to plot: the {.val {reference}} reference has no data for lab {.field {lab}}.")
     }
 
     quantiles <- sort(quantiles)
@@ -143,9 +151,10 @@ ln_plot_dist <- function(lab,
         rename(Age = age, Percentile = quantile, Median = value)
 
     if (is.null(ylim)) {
+        # ages without data have NA values
         ylim <- c(
-            min(min(df_full %>% filter(quantile == min_q) %>% pull(value)), min(refs_df$yintercept)),
-            max(max(df_full %>% filter(quantile == max_q) %>% pull(value)), max(refs_df$yintercept))
+            min(c(df_full$value[df_full$quantile == min_q], refs_df$yintercept), na.rm = TRUE),
+            max(c(df_full$value[df_full$quantile == max_q], refs_df$yintercept), na.rm = TRUE)
         )
     } else {
         if (length(ylim) != 2) {
@@ -164,7 +173,7 @@ ln_plot_dist <- function(lab,
         scale_fill_manual(name = "Percentile", values = colors) +
         guides(alpha = "none") +
         geom_line(data = df_medians, inherit.aes = FALSE, aes(x = Age, y = Median)) +
-        ylab(glue("{lab} ({lab_info$default_units})")) +
+        ylab(if (is.na(lab_info$default_units)) lab else glue("{lab} ({lab_info$default_units})")) +
         xlab("Age") +
         scale_x_continuous(breaks = seq(min(df_full$age), max(df_full$age), by = 10)) +
         # minor_breaks takes only the limits: ggplot2 >= 3.5 passes the major breaks as a second
@@ -190,6 +199,9 @@ ln_plot_dist <- function(lab,
 
     if (!is.null(patients)) {
         patients <- validate_patients_df(patients, lab, reference)
+        if (!is.null(sex)) {
+            patients <- patients[patients$sex %in% sex, , drop = FALSE]
+        }
         p <- p +
             geom_point(
                 data = patients,
@@ -212,11 +224,15 @@ validate_patients_df <- function(df, lab, reference) {
         cli::cli_abort("The {.field patients} should be a data frame.")
     }
 
+    if (!is.null(df[["lab"]])) {
+        df <- df[df[["lab"]] %in% lab, , drop = FALSE]
+    }
+
     df$age <- floor(df$age)
 
     validate_age_and_sex(df$age, df$sex, reference)
 
-    if (is.null(df$units)) {
+    if (is.null(df[["units"]])) {
         df$units <- lab_info$default_units
     }
 

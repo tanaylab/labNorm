@@ -2,37 +2,20 @@ init_reference <- function(reference) {
     pkgenv[[reference]] <- list()
 }
 
-load_quantiles <- function(reference, lab, alert = FALSE) {
-    if (!has_reference(reference)) {
-        cli::cli_abort("The data for {.code {reference}} has not been downloaded. Please run {.code ln_download_data()} to download the data.")
+quantiles_file <- function(reference, lab) {
+    file.path(getOption("labNorm.dir"), reference, glue("{LAB_TO_FILENAME[[lab]]}.rds"))
+}
+
+load_quantiles <- function(reference, lab) {
+    # the cache belongs to one data directory: drop it when labNorm.dir changes
+    if (!identical(pkgenv$cache_dir, getOption("labNorm.dir"))) {
+        init_reference("Clalit")
+        init_reference("UKBB")
+        pkgenv$cache_dir <- getOption("labNorm.dir")
     }
 
-    if (is.null(pkgenv[[reference]])) {
-        init_reference(reference)
-    }
-
-    if (!is.null(pkgenv[[reference]][[lab]])) {
-        return(pkgenv[[reference]][[lab]])
-    }
-
-    fn <- LAB_TO_FILENAME[lab]
-    if (is.na(fn)) {
-        cli::cli_abort("Invalid lab name {.val lab}.")
-    }
-
-    if (is.null(getOption("labNorm.dir"))) {
-        cli::cli_abort("The {.field labNorm.dir} option is not set. Please run {.code ln_download_data()} to download the data.")
-    }
-
-    full_fn <- file.path(getOption("labNorm.dir"), file.path(reference, glue("{fn}.rds")))
-    if (!file.exists(full_fn)) {
-        cli::cli_abort("File {.file {full_fn}} does not exist. Please run {.code ln_download_data()} to download the data.")
-    }
-
-    pkgenv[[reference]][[lab]] <- readRDS(full_fn)
-
-    if (alert) {
-        cli::cli_alert("Loading quantiles from {.file {fn}}.")
+    if (is.null(pkgenv[[reference]][[lab]])) {
+        pkgenv[[reference]][[lab]] <- readRDS(quantiles_file(reference, lab))
     }
     return(pkgenv[[reference]][[lab]])
 }
@@ -41,38 +24,41 @@ has_reference <- function(reference) {
     if (reference == "Clalit-demo") {
         return(TRUE)
     }
-    if (is.null(pkgenv[[reference]])) {
-        if (is.null(getOption("labNorm.dir"))) {
-            return(FALSE)
-        }
-        if (!dir.exists(file.path(getOption("labNorm.dir"), "reference"))) {
-            return(FALSE)
-        } else {
-            return(TRUE)
-        }
-        return(TRUE)
-    } else {
-        return(TRUE)
+    !is.null(getOption("labNorm.dir")) && file.exists(file.path(getOption("labNorm.dir"), reference, "WBC.rds"))
+}
+
+# whether the reference has data for the lab (UKBB lacks some labs, Clalit-demo has only the example labs)
+lab_in_reference <- function(lab, reference) {
+    if (reference == "Clalit-demo") {
+        return(!is.null(LAB_QUANTILES[[lab]]))
     }
+    file.exists(quantiles_file(reference, lab))
+}
+
+# downloads the reference if needed, and warns if it has no data for the lab
+check_reference <- function(lab, reference) {
+    if (reference %in% c("Clalit", "UKBB") && !has_reference(reference)) {
+        ln_download_data()
+    }
+    if (!lab_in_reference(lab, reference)) {
+        cli::cli_warn("The {.val {reference}} reference has no data for lab {.field {lab}}. Returning NA.", call = parent.frame(1))
+        return(FALSE)
+    }
+    return(TRUE)
 }
 
 get_norm_func <- function(lab, age, sex, reference) {
-    if (!has_reference(reference)) {
-        cli::cli_abort("The {.field reference} {.val {reference}} is not available. Please download it using {.code ln_download_data()}.")
-    }
     if (reference == "Clalit-demo") {
         return(LAB_QUANTILES[[lab]][[paste0(age, ".", sex)]])
     }
-    if (reference == "Clalit") {
-        quantiles <- load_quantiles(reference, lab)
-        return(quantiles[[paste0(age, ".", sex)]])
-    }
+    quantiles <- load_quantiles(reference, lab)
     if (reference == "UKBB") {
-        quantiles <- load_quantiles(reference, lab)
-        age <- as.character(cut(age, seq(35, 80, 5), right = FALSE))
+        # 5-year bins from 35 to 80; age 80 belongs to the last bin
+        age <- as.character(cut(min(age, 79), seq(35, 80, 5), right = FALSE))
         if (is.na(age)) {
             return(NA)
         }
         return(quantiles[[paste0(age, ".", sex)]])
     }
+    return(quantiles[[paste0(age, ".", sex)]])
 }

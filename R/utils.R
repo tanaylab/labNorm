@@ -24,7 +24,7 @@ validate_na <- function(age, sex, values) {
         cli::cli_abort("Missing values in {.field age}.", call = parent.frame(1))
     }
     if (any(is.na(sex))) {
-        cli::cli_abort("Missing values in {.field age}.", call = parent.frame(1))
+        cli::cli_abort("Missing values in {.field sex}.", call = parent.frame(1))
     }
     if (any(is.na(values))) {
         cli::cli_abort("Missing values in {.field values}.", call = parent.frame(1))
@@ -40,7 +40,7 @@ validate_age_and_sex <- function(age, sex, reference) {
     }
 
     if (!all(sex[!is.na(sex)] %in% c("male", "female"))) {
-        bad_values <- unique(sex[sex %in% c("male", "female")])
+        bad_values <- unique(sex[!is.na(sex) & !(sex %in% c("male", "female"))])
         cli::cli_abort("Invalid sex values: {.val {bad_values}}. Sex can only be {.val male} or {.val female}", call = parent.frame(1))
     }
 

@@ -7,7 +7,7 @@
 #' The list of supported labs can be found below or by running \code{LAB_DETAILS$short_name}.
 #'
 #' @section reference distribution:
-#' It is highly recommended to use \code{ln_download_data} to download the "Clalit" and "UKBB" reference distributions. If you choose not to download the data, the package will use the demo reference distributions included in the package ("Clalit-demo"), which doesn't include all the labs, and has a resolution of 20 quantile bins and therefore may have an error of up to 5 percentiles (0.05), particularly at the edges of the distribution. \cr
+#' The "Clalit" and "UKBB" reference distributions are downloaded by \code{ln_download_data}. If they were not downloaded yet, the first function that needs them downloads them. The package also includes a demo reference ("Clalit-demo"), which has only some of the labs, at a resolution of 20 quantile bins, and may therefore be off by up to 5 percentiles (0.05), particularly at the edges of the distribution. \cr
 #'
 #'
 #' @section labs:
@@ -39,7 +39,6 @@
 #'   * Fibrinogen
 #'   * CH
 #'   * Chloride
-#'   * Large unstained cells, %
 #'   * Macrocytic
 #'   * Microcytic
 #'   * Hyperchromic
@@ -116,9 +115,7 @@
 #' @param reference the reference distribution to use. Can be either "Clalit" or "UKBB" or "Clalit-demo". Please download the Clalit and UKBB reference distributions using \code{ln_download_data()}.
 #' @param na.rm if \code{TRUE}, then \code{NA} in age, sex or values will be ignored and 'NA' would be returned. Otherwise, an error will be thrown.
 #'
-#' @return a vector of normalized values. If \code{ln_download_data()} was not run, a lower resolution reference distribution will be used, which can have an error of up to 5 quantiles (0.05). Otherwise, the full reference distribution will be used. You can check if the high resolution data was downloaded using \code{ln_data_downloaded()}. \cr
-#' You can force the function to use the lower resolution distribution by setting \code{options(labNorm.use_low_res = TRUE)}. \cr
-#' If the quantile information is not available (e.g. "Estradiol" for male patients, various labs which are not available in the UKBB data), then the function will return \code{NA}.
+#' @return a vector of normalized values. If the quantile information is not available (e.g. "Estradiol" for male patients, various labs which are not available in the UKBB data), then the function will return \code{NA}.
 #'
 #' @examples
 #' \donttest{
@@ -229,6 +226,10 @@ ln_normalize <- function(values, age, sex, lab, units = NULL, reference = "Clali
     # convert units if needed
     values <- ln_convert_units(values, units, lab)
 
+    if (!check_reference(lab, reference)) {
+        return(rep(NA, length(values)))
+    }
+
     # units were validated above: NA units are only valid for labs without default units (e.g. MPXI), so they are not filtered out
     f_good <- !is.na(values) & !is.na(age) & !is.na(sex)
     normalized <- rep(NA, length(values[f_good]))
@@ -237,13 +238,6 @@ ln_normalize <- function(values, age, sex, lab, units = NULL, reference = "Clali
     # normalize
     ages <- unique(age[f_good])
     sexes <- unique(sex[f_good])
-
-
-    if (reference %in% c("Clalit", "UKBB")) {
-        if (!has_reference(reference)) {
-            ln_download_data()
-        }
-    }
 
     for (cur_age in ages) {
         for (cur_sex in sexes) {
@@ -294,27 +288,28 @@ ln_normalize <- function(values, age, sex, lab, units = NULL, reference = "Clali
 #' @rdname ln_normalize
 #' @export
 ln_normalize_multi <- function(labs_df, reference = "Clalit", na.rm = FALSE) {
-    # validate that labs_df has the right columns
-    required_columns <- c("value", "age", "sex", "lab")
-    purrr::walk(required_columns, function(col) {
-        if (!(col %in% colnames(labs_df))) {
-            cli::cli_abort("{.field labs_df} must have a column named {.field {col}}")
-        }
+    normalize_by_lab(labs_df, "lab", na.rm, function(lab, df) {
+        ln_normalize(df$value, df$age, df$sex, lab, df[["units"]], reference = reference, na.rm = na.rm)
     })
+}
 
-    labs <- unique(labs_df$lab)
+# Split labs_df by the lab column (`lab_col`) and normalize each lab with `normalize_lab(lab, df)`.
+# The "units" column is optional, so it is read with [[ ]]: `$` would partially match e.g. "units_note".
+normalize_by_lab <- function(labs_df, lab_col, na.rm, normalize_lab) {
+    missing_columns <- setdiff(c("value", "age", "sex", lab_col), colnames(labs_df))
+    if (length(missing_columns) > 0) {
+        cli::cli_abort("{.field labs_df} must have a column named {.field {missing_columns}}", call = parent.frame(1))
+    }
+
+    labs <- labs_df[[lab_col]]
+    if (!na.rm && any(is.na(labs))) {
+        cli::cli_abort("Missing values in {.field {lab_col}}.", call = parent.frame(1))
+    }
+
     normalized <- rep(NA, nrow(labs_df))
-    for (lab in labs) {
-        lab_df <- labs_df[labs_df$lab == lab, ]
-        normalized[labs_df$lab == lab] <- ln_normalize(
-            lab_df$value,
-            lab_df$age,
-            lab_df$sex,
-            lab,
-            lab_df$units, # units can be NULL
-            reference = reference,
-            na.rm = na.rm
-        )
+    for (lab in unique(labs[!is.na(labs)])) {
+        idx <- which(labs == lab)
+        normalized[idx] <- normalize_lab(lab, labs_df[idx, , drop = FALSE])
     }
 
     return(normalized)

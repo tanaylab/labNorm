@@ -27,7 +27,8 @@ ln_normalize_ukbb(
   sex,
   lab_code,
   reference = "UKBB",
-  na.rm = FALSE
+  na.rm = FALSE,
+  units = NULL
 )
 
 ln_normalize_multi_ukbb(labs_df, reference = "UKBB", na.rm = FALSE)
@@ -40,7 +41,8 @@ ln_normalize_clalit(
   sex,
   lab_code,
   reference = "Clalit",
-  na.rm = FALSE
+  na.rm = FALSE,
+  units = NULL
 )
 }
 \arguments{
@@ -63,9 +65,7 @@ ln_normalize_clalit(
 \item{lab_code}{Clalit lab code (e.g. "lab.103" for hemoglobin). You can see the available labs by running \code{ln_ukbb_labs()}.}
 }
 \value{
-a vector of normalized values. If \code{ln_download_data()} was not run, a lower resolution reference distribution will be used, which can have an error of up to 5 quantiles (0.05). Otherwise, the full reference distribution will be used. You can check if the high resolution data was downloaded using \code{ln_data_downloaded()}. \cr
-You can force the function to use the lower resolution distribution by setting \code{options(labNorm.use_low_res = TRUE)}. \cr
-If the quantile information is not available (e.g. "Estradiol" for male patients, various labs which are not available in the UKBB data), then the function will return \code{NA}.
+a vector of normalized values. If the quantile information is not available (e.g. "Estradiol" for male patients, various labs which are not available in the UKBB data), then the function will return \code{NA}.
 }
 \description{
 Normalize standard laboratory measurements (e.g. hemoglobin, cholesterol levels) according to age and sex, based on the algorithms described in "Personalized lab test models to quantify disease potentials in healthy individuals" \doi{10.1038/s41591-021-01468-6}. \cr \cr
@@ -76,7 +76,7 @@ The list of supported labs can be found below or by running \code{LAB_DETAILS$sh
 }
 \section{reference distribution}{
 
-It is highly recommended to use \code{ln_download_data} to download the "Clalit" and "UKBB" reference distributions. If you choose not to download the data, the package will use the demo reference distributions included in the package ("Clalit-demo"), which doesn't include all the labs, and has a resolution of 20 quantile bins and therefore may have an error of up to 5 percentiles (0.05), particularly at the edges of the distribution. \cr
+The "Clalit" and "UKBB" reference distributions are downloaded by \code{ln_download_data}. If they were not downloaded yet, the first function that needs them downloads them. The package also includes a demo reference ("Clalit-demo"), which has only some of the labs, at a resolution of 20 quantile bins, and may therefore be off by up to 5 percentiles (0.05), particularly at the edges of the distribution. \cr
 }
 
 \section{labs}{
@@ -109,7 +109,6 @@ The following labs are supported in the "Clalit" reference (some labs are missin
 \item Fibrinogen
 \item CH
 \item Chloride
-\item Large unstained cells, \%
 \item Macrocytic
 \item Microcytic
 \item Hyperchromic

@@ -1,13 +1,17 @@
 library(tgutil)
 library(tidyverse)
 
-l2q <- fread("/net/mraid14/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab2quantile.csv")
-aft <- fread("/net/mraid14/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/all_features_with_text.csv")
+l2q <- fread("/net/mraid20/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab2quantile.csv")
+aft <- fread("/net/mraid20/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/all_features_with_text.csv")
 lab_info <- l2q %>%
     mutate(lab = gsub("\\.quantiles_.+", "", feature)) %>%
     select(feature, label, quantile_file, lab) %>%
     left_join(aft %>% select(feature, units, default_units, conversion, full_name = text_name)) %>%
-    select(quantile_file, short_name = label, full_name, units, default_units, conversion, lab)
+    select(quantile_file, short_name = label, full_name, units, default_units, conversion, lab) %>%
+    # LUC.csv holds the absolute counts (used by "Large unstained cells, Abs"); there are no "%" quantiles
+    filter(short_name != "Large unstained cells, %") %>%
+    # specific gravity and pH have no units (the upstream table lists "fL" and "/uL")
+    mutate(across(c(units, default_units, conversion), ~ ifelse(short_name %in% c("Urine Specific Gravity", "Urine pH"), "", .x)))
 
 
 
@@ -21,6 +25,14 @@ refs <- lab_info %>%
     as.data.frame() %>%
     select(short_name, low_male, high_male, low_female, high_female)
 
+# ranges that the table gives in other units than the labs' default units
+refs <- rows_update(refs, tribble(
+    ~short_name, ~low_male, ~high_male, ~low_female, ~high_female,
+    "Vitamin B12", 148, 590, 148, 590, # ABIM: 200-800 pg/mL, x 0.7378
+    "Vitamin D (25-OH)", 74.9, 150, 74.9, 150, # ABIM: 30-60 ng/mL, x 2.496
+    "Urea", 17.2, 42.9, 17.2, 42.9 # ABIM: blood urea nitrogen 8-20 mg/dL, x 60.06 / 28.014 for urea
+), by = "short_name")
+
 fwrite(refs, "/home/aviezerl/src/labNorm/data-raw/reference-ranges.csv")
 
 lab_info <- lab_info %>%
@@ -29,7 +41,7 @@ lab_info <- lab_info %>%
     mutate(full_name = ifelse(is.na(full_name), short_name, full_name)) %>%
     left_join(readr::read_csv("data-raw/reference-ranges.csv", show_col_types = FALSE))
 
-# cp /net/mraid14/export/data/users/nettam/projects/emr/ukbiobank/clalit_conversion_data/ukbb_lab_field_to_clalit_lab.csv data-raw/
+# cp /net/mraid20/export/data4/users/nettam/projects/emr/ukbiobank/clalit_conversion_data/ukbb_lab_field_to_clalit_lab.csv data-raw/
 ukbb_to_clalit <- fread("data-raw/ukbb_lab_field_to_clalit_lab.csv")
 
 lab_info <- lab_info %>%
