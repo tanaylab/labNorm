@@ -108,7 +108,7 @@
 #'
 #'
 #' @param values a vector of lab values
-#' @param age a vector of ages between 20-89 for "Clalit" reference and 35-80 for "UKBB". Can be a single value if all values are the same age.
+#' @param age a vector of ages between 20-89 for "Clalit" reference and 35-80 for "UKBB". Note that the UKBB data has no ages below 40, and only BMI and blood pressure have ages 75-80; other ages return NA. Can be a single value if all values are the same age.
 #' @param sex a vector of either "male" or "female". Can be a single value if all values are the same sex.
 #' @param lab the lab name. See \code{LAB_DETAILS$short_name} for a list of available labs.
 #' @param units the units of the lab values. See \code{ln_lab_units(lab)} for a list of available units for each lab. If \code{NULL} then the default units (\code{ln_lab_default_units(lab)}) for the lab will be used. If different values have different units then this should be a vector of the same length as \code{values}.
@@ -162,7 +162,7 @@
 #' )
 #'
 #' # Use UKBB as reference
-#' hemoglobin_data_ukbb <- hemoglobin_data %>% filter(age >= 35 & age <= 80)
+#' hemoglobin_data_ukbb <- hemoglobin_data %>% filter(age >= 40 & age <= 74)
 #' hemoglobin_data_ukbb$quantile_ukbb <- ln_normalize(
 #'     hemoglobin_data_ukbb$value,
 #'     hemoglobin_data_ukbb$age,

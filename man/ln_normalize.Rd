@@ -48,7 +48,7 @@ ln_normalize_clalit(
 \arguments{
 \item{values}{a vector of lab values}
 
-\item{age}{a vector of ages between 20-89 for "Clalit" reference and 35-80 for "UKBB". Can be a single value if all values are the same age.}
+\item{age}{a vector of ages between 20-89 for "Clalit" reference and 35-80 for "UKBB". Note that the UKBB data has no ages below 40, and only BMI and blood pressure have ages 75-80; other ages return NA. Can be a single value if all values are the same age.}
 
 \item{sex}{a vector of either "male" or "female". Can be a single value if all values are the same sex.}
 
@@ -223,7 +223,7 @@ creatinine_diff_units$quantile <- ln_normalize(
 )
 
 # Use UKBB as reference
-hemoglobin_data_ukbb <- hemoglobin_data \%>\% filter(age >= 35 & age <= 80)
+hemoglobin_data_ukbb <- hemoglobin_data \%>\% filter(age >= 40 & age <= 74)
 hemoglobin_data_ukbb$quantile_ukbb <- ln_normalize(
     hemoglobin_data_ukbb$value,
     hemoglobin_data_ukbb$age,
