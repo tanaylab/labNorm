@@ -233,7 +233,7 @@ validate_patients_df <- function(df, lab, reference) {
     validate_age_and_sex(df$age, df$sex, reference)
 
     if (is.null(df[["units"]])) {
-        df$units <- lab_info$default_units
+        df$units <- rep(lab_info$default_units, nrow(df))
     }
 
 

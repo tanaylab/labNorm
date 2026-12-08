@@ -113,4 +113,8 @@ test_that("ln_plot_dist plots only the patients of the lab and sex", {
     pts <- data.frame(value = c(14, 12, 1.1), age = 50, sex = c("male", "female", "male"), lab = c("Hemoglobin", "Hemoglobin", "Creatinine"))
     p <- ln_plot_dist("Hemoglobin", sex = "male", patients = pts, reference = "Clalit-demo")
     expect_equal(nrow(p$layers[[length(p$layers)]]$data), 1)
+
+    # no patients of the plotted lab
+    p <- ln_plot_dist("Hemoglobin", patients = pts[pts$lab == "Creatinine", ], reference = "Clalit-demo")
+    expect_equal(nrow(p$layers[[length(p$layers)]]$data), 0)
 })
