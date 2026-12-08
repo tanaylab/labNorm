@@ -44,7 +44,7 @@ ln_convert_units <- function(values, units, lab) {
     if (!is.na(lab_info$default_units) && !all(units == lab_info$default_units)) {
         conversion <- UNITS_CONVERSION[[lab]]
         uniq_units <- unique(units)
-        uniq_units[uniq_units != lab_info$default_units]
+        uniq_units <- uniq_units[uniq_units != lab_info$default_units]
         for (unit in uniq_units) {
             cli::cli_alert_info("Converting {.field {unit}} to {.field {lab_info$default_units}} for lab {.field {lab}}. Using the formula {.code {deparse(conversion[[unit]])[2]}}.")
             values[units == unit] <- conversion[[unit]](values[units == unit])

@@ -120,3 +120,14 @@ test_that("unit conversion works for labs with NA default units (#11)", {
     # NA units are still invalid for labs with default units
     expect_error(ln_convert_units(c(1, 2, 3), NA, "Hemoglobin"))
 })
+
+test_that("unit conversion factors are correct (#15)", {
+    expect_equal(ln_convert_units(70, "g/L", "Total Protein"), 7)
+    expect_equal(ln_convert_units(30, "g/L", "Total Globulin"), 3)
+    expect_equal(ln_convert_units(2.5, "g/L", "Transferrin"), 250)
+    expect_equal(ln_convert_units(2.5, "mg/mL", "Transferrin"), 250)
+    expect_equal(ln_convert_units(0.42, "L/L", "Hematocrit"), 42)
+    expect_equal(ln_convert_units(0.42, "ratio units", "Hematocrit"), 42)
+    # values already in the default unit are left as is when other units are present
+    expect_equal(ln_convert_units(c(300, 50), c("pmol/L", "pg/mL"), "Estradiol"), c(300, 50 * 3.6713))
+})
