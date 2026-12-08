@@ -1,6 +1,8 @@
 # labNorm 1.0.4
 
 * Fix: `ln_normalize` and related functions now work for labs without default units (e.g. MPXI, `lab.124`, which used to return only NA, and ratio labs such as Total:HDL, which used to fail with an "Invalid units" error) (#11).
+* Fix: wrong unit conversions for Total Protein, Total Globulin, Transferrin and Hematocrit, and Estradiol values in pmol/L becoming 1 when mixed with other units (#15).
+* Fix: the Vitamin B12 and Vitamin D reference ranges were in pg/mL and ng/mL instead of pmol/L and nmol/L.
 
 # labNorm 1.0.3
 

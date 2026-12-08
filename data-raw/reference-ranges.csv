@@ -45,7 +45,7 @@
 "Hemoglobin A1c",4,5.6,4,5.6
 "Sodium",136,145,136,145
 "Potassium",3.5,5,3.5,5
-"Vitamin D (25-OH)",30,60,30,60
+"Vitamin D (25-OH)",74.9,150,74.9,150
 "Microalbumin:Creatinine",NA,30,NA,30
 "TSH",0.5,4,0.5,4
 "T3, Free",3.5,6.5,3.5,6.5
@@ -54,7 +54,7 @@
 "Urine Specific Gravity",1.002,1.03,1.002,1.03
 "Urine pH",4.5,8,4.5,8
 "PT, INR",0.8,1.2,0.8,1.2
-"Vitamin B12",200,800,200,800
+"Vitamin B12",148,590,148,590
 "PSA",0,3.5,0,3.5
 "ESR",0,15,0,20
 "aPTT, sec",25,35,25,35

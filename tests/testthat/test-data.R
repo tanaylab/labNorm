@@ -113,6 +113,15 @@ test_that("UNITS_CONVERSION are valid", {
     })
 })
 
+test_that("default units convert to themselves", {
+    purrr::map2(LAB_DETAILS$default_units, LAB_DETAILS$short_name, function(default_units, lab) {
+        if (!is.na(default_units)) {
+            f <- UNITS_CONVERSION[[lab]][[which(names(UNITS_CONVERSION[[lab]]) == default_units)]]
+            expect_equal(f(c(1, 7)), c(1, 7), label = lab)
+        }
+    })
+})
+
 test_that("all labs have units conversion", {
     expect_true(all(names(UNITS_CONVERSION) %in% LAB_DETAILS$short_name))
     expect_true(all(LAB_DETAILS$short_name %in% names(UNITS_CONVERSION)))
