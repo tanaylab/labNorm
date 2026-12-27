@@ -50,6 +50,9 @@ lab_in_reference <- function(lab, reference) {
 
 # downloads the reference if needed, and warns if it has no data for the lab
 check_reference <- function(lab, reference) {
+    if (!(reference %in% c("Clalit", "UKBB", "Clalit-demo"))) {
+        cli::cli_abort("Invalid reference: {.val {reference}}. The reference can be one of: {.val {c('Clalit', 'UKBB', 'Clalit-demo')}}.", call = parent.frame(1))
+    }
     if (reference %in% c("Clalit", "UKBB") && !has_reference(reference)) {
         ln_download_data()
     }

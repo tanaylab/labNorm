@@ -415,6 +415,12 @@ test_that("low quantiles of the Clalit data are not negative", {
     expect_gte(ln_patients_quantile_value(0.01, 50, "male", "Urine pH"), 4)
 })
 
+test_that("an unknown reference gives an error", {
+    expect_error(ln_normalize(14, 50, "male", "Hemoglobin", reference = "clalit"), "Invalid reference")
+    expect_error(ln_quantile_value(0.5, 50, "male", "Hemoglobin", reference = "clalit"), "Invalid reference")
+    expect_error(ln_plot_dist("Hemoglobin", reference = "clalit"), "Invalid reference")
+})
+
 test_that("labs without reference data return NA with a warning", {
     # MPXI is not one of the Clalit-demo labs
     expect_warning(q <- ln_normalize(c(1, 2), 50, "male", "MPXI", reference = "Clalit-demo"), "no data")
