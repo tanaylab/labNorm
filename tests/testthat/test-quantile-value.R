@@ -119,6 +119,13 @@ test_that("ln_patients_quantile_value returns NA for a missing age or sex", {
     expect_true(all(is.na(v[2:3])))
 })
 
+test_that("ln_patients_quantile_value gives an error for quantiles outside 0-1", {
+    # e.g. percentages
+    expect_error(ln_patients_quantile_value(c(50, NA), 50, "male", "Hemoglobin", reference = "Clalit-demo"), "in the range 0-1")
+    expect_error(ln_patients_quantile_value(-1, 50, "male", "Hemoglobin", reference = "Clalit-demo", allow_edge_quantiles = TRUE), "in the range 0-1")
+    expect_true(is.na(ln_patients_quantile_value(NA_real_, 50, "male", "Hemoglobin", reference = "Clalit-demo")))
+})
+
 test_that("missing quantiles give a clear error", {
     expect_error(ln_quantile_value(c(0.5, NA), 50, "male", "Hemoglobin", reference = "Clalit-demo"), "Missing values in")
     expect_error(ln_plot_dist("Hemoglobin", quantiles = c(0.1, NA, 0.9), pal = c("grey", "grey"), reference = "Clalit-demo"), "Missing values in")

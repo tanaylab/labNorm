@@ -123,6 +123,8 @@ ln_quantile_value <- function(quantiles, age, sex, lab, reference = "Clalit", al
 ln_patients_quantile_value <- function(quantiles, age, sex, lab, reference = "Clalit", allow_edge_quantiles = FALSE) {
     lab_info <- get_lab_info(lab)
 
+    validate_quantiles(quantiles[!is.na(quantiles)])
+
     if (length(age) == 1) {
         age <- rep(age, length(quantiles))
     }
