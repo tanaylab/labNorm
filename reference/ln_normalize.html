@@ -75,7 +75,8 @@ The list of supported labs can be found below or by running <code>LAB_DETAILS$sh
 <span>  <span class="va">sex</span>,</span>
 <span>  <span class="va">lab_code</span>,</span>
 <span>  reference <span class="op">=</span> <span class="st">"UKBB"</span>,</span>
-<span>  na.rm <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  na.rm <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  units <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">ln_normalize_multi_ukbb</span><span class="op">(</span><span class="va">labs_df</span>, reference <span class="op">=</span> <span class="st">"UKBB"</span>, na.rm <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -88,7 +89,8 @@ The list of supported labs can be found below or by running <code>LAB_DETAILS$sh
 <span>  <span class="va">sex</span>,</span>
 <span>  <span class="va">lab_code</span>,</span>
 <span>  reference <span class="op">=</span> <span class="st">"Clalit"</span>,</span>
-<span>  na.rm <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  na.rm <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  units <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -101,7 +103,7 @@ The list of supported labs can be found below or by running <code>LAB_DETAILS$sh
 
 
 <dt id="arg-age">age<a class="anchor" aria-label="anchor" href="#arg-age"></a></dt>
-<dd><p>a vector of ages between 20-89 for "Clalit" reference and 35-80 for "UKBB". Can be a single value if all values are the same age.</p></dd>
+<dd><p>a vector of ages between 20-89 for "Clalit" reference and 35-80 for "UKBB". Note that the UKBB data has no ages below 40, and only BMI and blood pressure have ages 75-80; other ages return NA. Can be a single value if all values are the same age.</p></dd>
 
 
 <dt id="arg-sex">sex<a class="anchor" aria-label="anchor" href="#arg-sex"></a></dt>
@@ -134,15 +136,13 @@ The list of supported labs can be found below or by running <code>LAB_DETAILS$sh
 </dl></div>
     <div id="value">
     <h2>Value</h2>
-    <p>a vector of normalized values. If <code><a href="ln_download_data.html">ln_download_data()</a></code> was not run, a lower resolution reference distribution will be used, which can have an error of up to 5 quantiles (0.05). Otherwise, the full reference distribution will be used. You can check if the high resolution data was downloaded using <code><a href="ln_download_data.html">ln_data_downloaded()</a></code>. <br>
-You can force the function to use the lower resolution distribution by setting <code>options(labNorm.use_low_res = TRUE)</code>. <br>
-If the quantile information is not available (e.g. "Estradiol" for male patients, various labs which are not available in the UKBB data), then the function will return <code>NA</code>.</p>
+    <p>a vector of normalized values. If the quantile information is not available (e.g. "Estradiol" for male patients, various labs which are not available in the UKBB data), then the function will return <code>NA</code>.</p>
     </div>
     <div id="reference-distribution">
     <h2>reference distribution</h2>
 
 
-<p>It is highly recommended to use <code>ln_download_data</code> to download the "Clalit" and "UKBB" reference distributions. If you choose not to download the data, the package will use the demo reference distributions included in the package ("Clalit-demo"), which doesn't include all the labs, and has a resolution of 20 quantile bins and therefore may have an error of up to 5 percentiles (0.05), particularly at the edges of the distribution. <br></p>
+<p>The "Clalit" and "UKBB" reference distributions are downloaded by <code>ln_download_data</code>. If they were not downloaded yet, the first function that needs them downloads them. The package also includes a demo reference ("Clalit-demo"), which has only some of the labs, at a resolution of 20 quantile bins, and may therefore be off by up to 5 percentiles (0.05), particularly at the edges of the distribution. <br></p>
     </div>
     <div id="labs">
     <h2>labs</h2>
@@ -174,7 +174,6 @@ If the quantile information is not available (e.g. "Estradiol" for male patients
 <li><p>Fibrinogen</p></li>
 <li><p>CH</p></li>
 <li><p>Chloride</p></li>
-<li><p>Large unstained cells, %</p></li>
 <li><p>Macrocytic</p></li>
 <li><p>Microcytic</p></li>
 <li><p>Hyperchromic</p></li>
@@ -274,11 +273,11 @@ If the quantile information is not available (e.g. "Estradiol" for male patients
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Different units</span></span></span>
 <span class="r-in"><span><span class="va">hemoglobin_diff_units</span> <span class="op">&lt;-</span> <span class="va">hemoglobin_data</span></span></span>
-<span class="r-in"><span><span class="va">hemoglobin_diff_units</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;-</span> <span class="va">hemoglobin_diff_units</span><span class="op">$</span><span class="va">value</span> <span class="op">*</span> <span class="fl">0.1</span></span></span>
+<span class="r-in"><span><span class="va">hemoglobin_diff_units</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;-</span> <span class="va">hemoglobin_diff_units</span><span class="op">$</span><span class="va">value</span> <span class="op">*</span> <span class="fl">10</span></span></span>
 <span class="r-in"><span><span class="va">hemoglobin_diff_units</span><span class="op">$</span><span class="va">quantile</span> <span class="op">&lt;-</span> <span class="fu">ln_normalize</span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="va">hemoglobin_data</span><span class="op">$</span><span class="va">value</span>,</span></span>
-<span class="r-in"><span>    <span class="va">hemoglobin_data</span><span class="op">$</span><span class="va">age</span>,</span></span>
-<span class="r-in"><span>    <span class="va">hemoglobin_data</span><span class="op">$</span><span class="va">sex</span>,</span></span>
+<span class="r-in"><span>    <span class="va">hemoglobin_diff_units</span><span class="op">$</span><span class="va">value</span>,</span></span>
+<span class="r-in"><span>    <span class="va">hemoglobin_diff_units</span><span class="op">$</span><span class="va">age</span>,</span></span>
+<span class="r-in"><span>    <span class="va">hemoglobin_diff_units</span><span class="op">$</span><span class="va">sex</span>,</span></span>
 <span class="r-in"><span>    <span class="st">"Hemoglobin"</span>,</span></span>
 <span class="r-in"><span>    <span class="st">"mg/mL"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
@@ -287,8 +286,8 @@ If the quantile information is not available (e.g. "Estradiol" for male patients
 <span class="r-in"><span><span class="co"># Multiple units</span></span></span>
 <span class="r-in"><span><span class="va">creatinine_diff_units</span> <span class="op">&lt;-</span> <span class="va">creatinine_data</span></span></span>
 <span class="r-in"><span><span class="va">creatinine_diff_units</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="va">creatinine_diff_units</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">500</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.011312</span>,</span></span>
-<span class="r-in"><span>    <span class="va">creatinine_diff_units</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">501</span><span class="op">:</span><span class="fl">1000</span><span class="op">]</span> <span class="op">*</span> <span class="fl">11.312</span></span></span>
+<span class="r-in"><span>    <span class="va">creatinine_diff_units</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">500</span><span class="op">]</span> <span class="op">/</span> <span class="fl">0.011312</span>,</span></span>
+<span class="r-in"><span>    <span class="va">creatinine_diff_units</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">501</span><span class="op">:</span><span class="fl">1000</span><span class="op">]</span> <span class="op">/</span> <span class="fl">11.312</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">creatinine_diff_units</span><span class="op">$</span><span class="va">quantile</span> <span class="op">&lt;-</span> <span class="fu">ln_normalize</span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="va">creatinine_diff_units</span><span class="op">$</span><span class="va">value</span>,</span></span>
@@ -301,7 +300,7 @@ If the quantile information is not available (e.g. "Estradiol" for male patients
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting <span style="color: #00BB00;">mmol/L</span> to <span style="color: #00BB00;">mg/dL</span> for lab <span style="color: #00BB00;">Creatinine</span>. Using the formula `11.312 * x`.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Use UKBB as reference</span></span></span>
-<span class="r-in"><span><span class="va">hemoglobin_data_ukbb</span> <span class="op">&lt;-</span> <span class="va">hemoglobin_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">age</span> <span class="op">&gt;=</span> <span class="fl">35</span> <span class="op">&amp;</span> <span class="va">age</span> <span class="op">&lt;=</span> <span class="fl">80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">hemoglobin_data_ukbb</span> <span class="op">&lt;-</span> <span class="va">hemoglobin_data</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">age</span> <span class="op">&gt;=</span> <span class="fl">40</span> <span class="op">&amp;</span> <span class="va">age</span> <span class="op">&lt;=</span> <span class="fl">74</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hemoglobin_data_ukbb</span><span class="op">$</span><span class="va">quantile_ukbb</span> <span class="op">&lt;-</span> <span class="fu">ln_normalize</span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="va">hemoglobin_data_ukbb</span><span class="op">$</span><span class="va">value</span>,</span></span>
 <span class="r-in"><span>    <span class="va">hemoglobin_data_ukbb</span><span class="op">$</span><span class="va">age</span>,</span></span>

@@ -3,12 +3,9 @@
 that if you specified a directory different from the default, you will need to set options(labNorm.dir = dir) in order for the package to use the downloaded data in future sessions.
 
 Default directories are:
-Unix: ~/.local/share/LabNorm
-Mac OS X: ~/Library/Application Support/LabNorm
-Win XP (not roaming): C:\\Documents and Settings\\&amp;lt;username&amp;gt;\\Data\\&amp;lt;AppAuthor&amp;gt;\\LabNorm
-Win XP (roaming): C:\\Documents and Settings\\&amp;lt;username&amp;gt;\\Local Settings\\Data\\&amp;lt;AppAuthor&amp;gt;\\LabNorm
-Win 7 (not roaming): C:\\Users\\&amp;lt;username&amp;gt;\\AppData\\Local\\&amp;lt;AppAuthor&amp;gt;\\LabNorm
-Win 7 (roaming): C:\\Users\\&amp;lt;username&amp;gt;\\AppData\\Roaming\\&amp;lt;AppAuthor&amp;gt;\\LabNorm
+Unix: ~/.local/share/labNorm
+Mac OS X: ~/Library/Application Support/labNorm
+Windows: C:\\Users\\&amp;lt;username&amp;gt;\\AppData\\Local\\labNorm\\labNorm
 
 "><meta property="og:image" content="/logo.png"><!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
@@ -57,12 +54,9 @@ Win 7 (roaming): C:\\Users\\&amp;lt;username&amp;gt;\\AppData\\Roaming\\&amp;lt;
     <p>The data is downloaded to the directory specified by the <code>dir</code> parameter. Note
 that if you specified a directory different from the default, you will need to set <code>options(labNorm.dir = dir)</code> in order for the package to use the downloaded data in future sessions.
 <br>
-Default directories are:</p><ul><li><p>Unix: ~/.local/share/LabNorm</p></li>
-<li><p>Mac OS X: <code>~/Library/Application Support/LabNorm</code></p></li>
-<li><p>Win XP (not roaming): <code>C:\\Documents and Settings\\&lt;username&gt;\\Data\\&lt;AppAuthor&gt;\\LabNorm</code></p></li>
-<li><p>Win XP (roaming): <code>C:\\Documents and Settings\\&lt;username&gt;\\Local Settings\\Data\\&lt;AppAuthor&gt;\\LabNorm</code></p></li>
-<li><p>Win 7 (not roaming): <code>C:\\Users\\&lt;username&gt;\\AppData\\Local\\&lt;AppAuthor&gt;\\LabNorm</code></p></li>
-<li><p>Win 7 (roaming): <code>C:\\Users\\&lt;username&gt;\\AppData\\Roaming\\&lt;AppAuthor&gt;\\LabNorm</code></p></li>
+Default directories are:</p><ul><li><p>Unix: <code>~/.local/share/labNorm</code></p></li>
+<li><p>Mac OS X: <code>~/Library/Application Support/labNorm</code></p></li>
+<li><p>Windows: <code>C:\\Users\\&lt;username&gt;\\AppData\\Local\\labNorm\\labNorm</code></p></li>
 </ul></div>
 
     <div id="ref-usage">
@@ -76,7 +70,7 @@ Default directories are:</p><ul><li><p>Unix: ~/.local/share/LabNorm</p></li>
 
 
 <dl><dt id="arg-dir">dir<a class="anchor" aria-label="anchor" href="#arg-dir"></a></dt>
-<dd><p>the directory to download the data to. If <code>NULL</code> and the user approves, the data will be downloaded to the package directory, using <code>rappdirs::user_data_dir("labnorm")</code>, otherwise - a temporary directory would be used.</p></dd>
+<dd><p>the directory to download the data to. If <code>NULL</code> and the user approves, the data will be downloaded to the default directory, <code>rappdirs::user_data_dir("labNorm")</code>; otherwise a temporary directory is used.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -89,9 +83,9 @@ Default directories are:</p><ul><li><p>Unix: ~/.local/share/LabNorm</p></li>
     <h2>Examples</h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="fu">ln_download_data</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> → Downloading to a temporary directory <span style="color: #0000BB;">/tmp/Rtmp2gDNmt</span>.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> → Extracting data to <span style="color: #0000BB;">/tmp/Rtmp2gDNmt</span>.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> → Extracting data to <span style="color: #0000BB;">/tmp/Rtmp2gDNmt</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> → Downloading to a temporary directory <span style="color: #0000BB;">/tmp/RtmpEajaMB</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> → Extracting data to <span style="color: #0000BB;">/tmp/RtmpEajaMB</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> → Extracting data to <span style="color: #0000BB;">/tmp/RtmpEajaMB</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Data downloaded successfully.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

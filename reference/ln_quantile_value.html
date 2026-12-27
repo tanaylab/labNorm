@@ -99,7 +99,7 @@ It should be noted that the values of extreme quantiles (e.g. &gt;0.95 or &lt;0.
 
 
 <dt id="arg-allow-edge-quantiles">allow_edge_quantiles<a class="anchor" aria-label="anchor" href="#arg-allow-edge-quantiles"></a></dt>
-<dd><p>If <code>TRUE</code> (default) then the function will return the value for the edge quantiles (&lt;0.01 or &gt;0.99) even though they are not reliable. If <code>FALSE</code> then the function will return <code>NA</code> for those quantiles. Note that for the "Clalit-demo" reference, the threshold would be &lt;0.05 or &gt;0.95.</p></dd>
+<dd><p>If <code>TRUE</code> then the function will return the value for the edge quantiles (&lt;0.01 or &gt;0.99) even though they are not reliable. If <code>FALSE</code> (default) then the function will return <code>NA</code> for those quantiles. Note that for the "Clalit-demo" reference, the threshold would be &lt;0.05 or &gt;0.95.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -125,7 +125,7 @@ The data frame has the following columns:</p>
 <dd><p>the lab name</p></dd>
 
 
-</dl><p><code>ln_patients_quantile_value</code> returns a vector of value per patient.</p>
+</dl><p><code>ln_patients_quantile_value</code> returns a vector of value per patient, with <code>NA</code> where the age, sex or quantile is missing.</p>
     </div>
 
     <div id="ref-examples">

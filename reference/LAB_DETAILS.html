@@ -57,7 +57,7 @@
 <h3 id="lab-details"><code>LAB_DETAILS</code><a class="anchor" aria-label="anchor" href="#lab-details"></a></h3>
 
 
-<p>A data frame with 95 rows and 4 columns:</p><dl><dt>short_name</dt>
+<p>A data frame with 93 rows and 11 columns:</p><dl><dt>short_name</dt>
 <dd><p>Short lab name</p></dd>
 
 <dt>long_name</dt>
@@ -70,10 +70,13 @@
 <dd><p>the default units for the lab</p></dd>
 
 <dt>low_male,high_male,low_female,high_female</dt>
-<dd><p>the reference ranges for the lab, taken from the American Board of Internal Medicine. Can be NA if the lab does not have reference ranges.</p></dd>
+<dd><p>the reference ranges for the lab in its default units, taken from the American Board of Internal Medicine. Can be NA if the lab does not have reference ranges.</p></dd>
 
-<dt>clalit_code, ukbb_code</dt>
+<dt>clalit_code,ukbb_code</dt>
 <dd><p>the codes for the lab in the Clalit and UKBB databases</p></dd>
+
+<dt>ukbb_units</dt>
+<dd><p>the units of the lab in the UKBB data</p></dd>
 
 
 </dl></div>
@@ -81,7 +84,7 @@
     </div>
     <div id="source">
     <h2>Source</h2>
-    <p>American Board of Internal Medicine. ABIM Laboratory Test Reference Ranges — July 2021. <a href="https://www.abim.org/~/media/ABIM%20Public/Files/pdf/exam/laboratory-reference-ranges.pdf" class="external-link">https://www.abim.org/~/media/ABIM%20Public/Files/pdf/exam/laboratory-reference-ranges.pdf</a> (2021).</p>
+    <p>American Board of Internal Medicine. ABIM Laboratory Test Reference Ranges, July 2021.</p>
     </div>
 
     <div id="ref-examples">
@@ -98,7 +101,7 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 x10E3/uL, x10E6/uL, x10E9/L, x10E12/L      x10E3/uL      4.4      11.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 x10E6/uL, x10E3/uL, x10E9/L, x10E12/L      x10E6/uL      4.5       5.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3              mmol/L, g/dL, g/L, mg/mL          g/dL     14.0      18.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                 , ratio units, L/L, %             %     42.0      50.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                   ratio units, L/L, %             %     42.0      50.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 x10E3/uL, x10E6/uL, x10E9/L, x10E12/L      x10E3/uL    150.0     450.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6                                    fL            fL     80.0      96.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   low_female high_female clalit_code ukbb_code ukbb_units</span>
