@@ -1,7 +1,7 @@
 library(tidyverse)
 set.seed(60427)
 
-generate_example_data <- function(lab, n = 1000, raw_quantiles_dir = "/net/mraid14/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw") {
+generate_example_data <- function(lab, n = 1000, raw_quantiles_dir = "/net/mraid20/export/tgdata/users/aviezerl/src/mldpEHR-app/backend/rawdata/lab_quantiles_raw") {
     raw_quantiles <- readr::read_csv(file.path(raw_quantiles_dir, paste0(lab, ".csv")), show_col_types = FALSE) %>%
         mutate(
             age = gsub(",.*", "", age),

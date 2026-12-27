@@ -122,6 +122,21 @@ test_that("default units convert to themselves", {
     })
 })
 
+test_that("every listed unit can be converted", {
+    # Hematocrit used to list "" as a unit, which ln_convert_units() could not look up
+    purrr::walk2(LAB_DETAILS$units, LAB_DETAILS$short_name, function(units, lab) {
+        for (unit in units) {
+            expect_no_error(ln_convert_units(1, unit, lab), message = paste(lab, unit))
+        }
+    })
+    expect_error(ln_convert_units(42, "", "Hematocrit"), "Invalid units")
+})
+
+test_that("Clalit-demo has no negative values", {
+    has_negative <- unlist(lapply(LAB_QUANTILES, function(l) sapply(l, function(f) is.function(f) && any(environment(f)$x < 0))))
+    expect_false(any(has_negative))
+})
+
 test_that("all labs have units conversion", {
     expect_true(all(names(UNITS_CONVERSION) %in% LAB_DETAILS$short_name))
     expect_true(all(LAB_DETAILS$short_name %in% names(UNITS_CONVERSION)))

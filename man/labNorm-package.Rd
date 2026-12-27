@@ -15,6 +15,7 @@ Provides functions for normalizing standard laboratory measurements (e.g. hemogl
 
 Authors:
 \itemize{
+  \item Aviezer Lifshitz \email{aviezer.lifshitz@weizmann.ac.il}
   \item Netta Mendelson-Cohen \email{netta.mendelsoncohen@weizmann.ac.il}
 }
 

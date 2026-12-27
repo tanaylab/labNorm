@@ -18,7 +18,6 @@ Config/testthat/start-first: download
 Encoding: UTF-8
 Language: en-US
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.2.3
 Imports: 
     cli,
     dplyr,
@@ -36,3 +35,4 @@ Imports:
 Depends: 
     R (>= 4.0)
 LazyData: true
+Config/roxygen2/version: 8.0.0

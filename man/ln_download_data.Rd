@@ -10,7 +10,7 @@ ln_download_data(dir = NULL)
 ln_data_downloaded()
 }
 \arguments{
-\item{dir}{the directory to download the data to. If \code{NULL} and the user approves, the data will be downloaded to the package directory, using \code{rappdirs::user_data_dir("labnorm")}, otherwise - a temporary directory would be used.}
+\item{dir}{the directory to download the data to. If \code{NULL} and the user approves, the data will be downloaded to the default directory, \code{rappdirs::user_data_dir("labNorm")}; otherwise a temporary directory is used.}
 }
 \value{
 None.
@@ -23,12 +23,9 @@ that if you specified a directory different from the default, you will need to s
 \cr
 Default directories are:
 \itemize{
-\item Unix: ~/.local/share/LabNorm
-\item Mac OS X: \verb{~/Library/Application Support/LabNorm}
-\item Win XP (not roaming): \verb{C:\\\\Documents and Settings\\\\<username>\\\\Data\\\\<AppAuthor>\\\\LabNorm}
-\item Win XP (roaming): \verb{C:\\\\Documents and Settings\\\\<username>\\\\Local Settings\\\\Data\\\\<AppAuthor>\\\\LabNorm}
-\item Win 7 (not roaming): \verb{C:\\\\Users\\\\<username>\\\\AppData\\\\Local\\\\<AppAuthor>\\\\LabNorm}
-\item Win 7 (roaming): \verb{C:\\\\Users\\\\<username>\\\\AppData\\\\Roaming\\\\<AppAuthor>\\\\LabNorm}
+\item Unix: \verb{~/.local/share/labNorm}
+\item Mac OS X: \verb{~/Library/Application Support/labNorm}
+\item Windows: \verb{C:\\\\Users\\\\<username>\\\\AppData\\\\Local\\\\labNorm\\\\labNorm}
 }
 }
 \examples{

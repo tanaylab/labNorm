@@ -5,15 +5,12 @@
 #' \cr
 #' Default directories are:
 #'
-#' * Unix: ~/.local/share/LabNorm
-#' * Mac OS X: `~/Library/Application Support/LabNorm`
-#' * Win XP (not roaming): `C:\\Documents and Settings\\<username>\\Data\\<AppAuthor>\\LabNorm`
-#' * Win XP (roaming): `C:\\Documents and Settings\\<username>\\Local Settings\\Data\\<AppAuthor>\\LabNorm`
-#' * Win 7 (not roaming): `C:\\Users\\<username>\\AppData\\Local\\<AppAuthor>\\LabNorm`
-#' * Win 7 (roaming): `C:\\Users\\<username>\\AppData\\Roaming\\<AppAuthor>\\LabNorm`
+#' * Unix: `~/.local/share/labNorm`
+#' * Mac OS X: `~/Library/Application Support/labNorm`
+#' * Windows: `C:\\Users\\<username>\\AppData\\Local\\labNorm\\labNorm`
 #'
 #'
-#' @param dir the directory to download the data to. If \code{NULL} and the user approves, the data will be downloaded to the package directory, using \code{rappdirs::user_data_dir("labnorm")}, otherwise - a temporary directory would be used.
+#' @param dir the directory to download the data to. If \code{NULL} and the user approves, the data will be downloaded to the default directory, \code{rappdirs::user_data_dir("labNorm")}; otherwise a temporary directory is used.
 #'
 #' @return None.
 #'
