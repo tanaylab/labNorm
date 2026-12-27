@@ -10,7 +10,8 @@ It fixes both problems on the CRAN check page of 1.0.1:
 ## Test environments
 
 * AlmaLinux 8.10, R 4.4.1 (local)
-* Ubuntu, R release (GitHub Actions)
+* Ubuntu 26.04, R 4.6.2 (GitHub Actions)
+* Windows Server 2022, R 4.6.2 (win-builder)
 
 ## R CMD check results
 
