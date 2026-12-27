@@ -47,6 +47,7 @@
 <li>Fix: wrong unit conversions for Total Protein, Total Globulin, Transferrin and Hematocrit, and Estradiol values in pmol/L becoming 1 when mixed with other units (#15).</li>
 <li>Fix: the Vitamin B12 and Vitamin D reference ranges were in pg/mL and ng/mL instead of pmol/L and nmol/L.</li>
 <li>Fix: downloaded data was not found in a new R session, so it was downloaded again.</li>
+<li>Fix: <code><a href="../reference/ln_plot_dist.html">ln_plot_dist()</a></code> failed with ggplot2 3.5.0 and later.</li>
 <li>Labs that a reference has no data for (e.g. Ferritin in UKBB) now return NA with a warning instead of an error.</li>
 <li>Fix: “Clalit-demo” returned NA for values beyond its 20 quantile bins, and UKBB returned NA at age 80.</li>
 <li>
